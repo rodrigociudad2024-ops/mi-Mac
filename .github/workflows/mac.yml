@@ -1,33 +1,35 @@
-name: macOS Cloud
-
-on:
-  workflow_dispatch:
-    inputs:
-      vnc_password:
-        description: 'Contraseña VNC'
-        required: true
-        default: '123456'
+version: 2.1
 
 jobs:
   macos-session:
-    runs-on: macos-15
-    timeout-minutes: 360
-
+    macos:
+      xcode: "16.2.0"
+    resource_class: macos.m1.medium.gen1
     steps:
-      - name: Conectar Tailscale
-        uses: tailscale/github-action@v3
-        with:
-          oauth-client-id: ""
-          authkey: ${{ secrets.TS_AUTHKEY }}
-          args: --hostname=github-mac
+      - run:
+          name: Instalar y conectar Tailscale
+          command: |
+            brew install tailscale
+            sudo tailscaled &
+            sleep 5
+            sudo tailscale up --authkey=$TS_AUTHKEY --hostname=circleci-mac
 
-      - name: Activar pantalla compartida
-        run: |
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on \
-            -clientopts -setvnclegacy -vnclegacy yes \
-            -clientopts -setvncpw -vncpw "${{ github.event.inputs.vnc_password }}" \
-            -restart -agent -privs -all
+      - run:
+          name: Activar pantalla compartida (VNC)
+          command: |
+            sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+              -activate -configure -access -on \
+              -clientopts -setvnclegacy -vnclegacy yes \
+              -clientopts -setvncpw -vncpw "123456" \
+              -restart -agent -privs -all
 
-      - name: Mantener encendido
-        run: sleep 21000
+      - run:
+          name: Mantener Mac encendido
+          no_output_timeout: 60m
+          command: sleep 3500
+
+workflows:
+  version: 2
+  run-mac:
+    jobs:
+      - macos-session
