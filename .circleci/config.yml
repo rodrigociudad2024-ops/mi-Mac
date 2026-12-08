@@ -15,8 +15,9 @@ jobs:
             sudo tailscale up --authkey=$TS_AUTHKEY --hostname=circleci-mac
 
       - run:
-          name: Activar pantalla compartida (VNC)
+          name: Fijar contraseña de Mac y activar VNC
           command: |
+            sudo dscl . -passwd /Users/distiller "123456"
             sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
               -activate -configure -access -on \
               -clientopts -setvnclegacy -vnclegacy yes \
