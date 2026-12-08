@@ -15,11 +15,11 @@ jobs:
             sudo tailscale up --authkey=$TS_AUTHKEY --hostname=circleci-mac
 
       - run:
-          name: Fijar contraseña de Mac y activar VNC
+          name: Fijar contraseña con sysadminctl y activar VNC
           command: |
-            sudo dscl . -passwd /Users/distiller "123456"
+            sudo sysadminctl -resetPasswordFor distiller -newPassword "Password123!"
             sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-              -activate -configure -access -on \
+              -activate -configure -access -on -users distiller \
               -clientopts -setvnclegacy -vnclegacy yes \
               -clientopts -setvncpw -vncpw "123456" \
               -restart -agent -privs -all
